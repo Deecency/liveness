@@ -57,9 +57,13 @@ extension _GestureRecognition on LivenessController {
       final closedThreshold = _thr.blinkClosed.value;
 
       // Both eyes must clear "open"; the binding one is the less-open eye.
-      _trackApproach(_thr.blinkOpen, math.min(leftEyeOpen, rightEyeOpen));
+      _trackApproach(_thr.blinkOpen, math.min(leftEyeOpen, rightEyeOpen), face);
       // Both eyes must reach "closed"; the binding one is the more-open eye.
-      _trackApproach(_thr.blinkClosed, math.max(leftEyeOpen, rightEyeOpen));
+      _trackApproach(
+        _thr.blinkClosed,
+        math.max(leftEyeOpen, rightEyeOpen),
+        face,
+      );
 
       // Detect eye closure (blink)
       if (_previousLeftEyeOpenProbability != null &&
@@ -120,7 +124,7 @@ extension _GestureRecognition on LivenessController {
     }
 
     final ratio = mouthGap / eyeDistance;
-    _trackApproach(_thr.mouthRatio, ratio);
+    _trackApproach(_thr.mouthRatio, ratio, face);
     final threshold = _thr.mouthRatio.value;
     debugPrint(
       "🔍 mouthGap=$mouthGap eyeDist=$eyeDistance ratio=${ratio.toStringAsFixed(3)} "
@@ -153,7 +157,7 @@ extension _GestureRecognition on LivenessController {
 
     if (headEulerAngleY == null) return;
 
-    _trackApproach(_thr.headShakeAngle, headEulerAngleY.abs());
+    _trackApproach(_thr.headShakeAngle, headEulerAngleY.abs(), face);
     final turnThreshold = _thr.headShakeAngle.value;
     var direction = 0; // -1 turned left, 0 neutral, 1 turned right
     if (headEulerAngleY > turnThreshold) {
@@ -199,7 +203,7 @@ extension _GestureRecognition on LivenessController {
     final pitch = face.headEulerAngleX;
     if (pitch == null) return;
 
-    _trackApproach(_thr.nodAngle, pitch.abs());
+    _trackApproach(_thr.nodAngle, pitch.abs(), face);
     final threshold = _thr.nodAngle.value;
     var direction = 0; // -1 down, 0 level, 1 up
     if (pitch > threshold) {
@@ -236,7 +240,7 @@ extension _GestureRecognition on LivenessController {
     final smilingProbability = face.smilingProbability;
     if (smilingProbability == null) return;
 
-    _trackApproach(_thr.smileProb, smilingProbability);
+    _trackApproach(_thr.smileProb, smilingProbability, face);
 
     if (smilingProbability > _thr.smileProb.value) {
       _smileFrames++;
@@ -278,7 +282,7 @@ extension _GestureRecognition on LivenessController {
     if (headEulerAngleY == null) return;
 
     // Turn-left is a positive yaw (see _userYaw).
-    _trackApproach(_thr.turnAngle, headEulerAngleY);
+    _trackApproach(_thr.turnAngle, headEulerAngleY, face);
     _setProgress(
       LivenessGesture.turnLeft,
       headEulerAngleY / _thr.turnAngle.value,
@@ -296,7 +300,7 @@ extension _GestureRecognition on LivenessController {
 
     // Turn-right is a negative yaw; feed its magnitude so the shared
     // turnAngle threshold sees an "above the line" value either way.
-    _trackApproach(_thr.turnAngle, -headEulerAngleY);
+    _trackApproach(_thr.turnAngle, -headEulerAngleY, face);
     _setProgress(
       LivenessGesture.turnRight,
       -headEulerAngleY / _thr.turnAngle.value,

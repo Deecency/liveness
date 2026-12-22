@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.7.1
+
+- **Auto-adjust helps people who are trying, and only them.** It now
+  measures each gesture from the person's own resting value (a closed
+  mouth, a straight head, open eyes) rather than from zero. A closed mouth
+  reads 0.02 on a sharp image but 0.06–0.12 on a phone's front camera,
+  against a bar of 0.15–0.20, so before, a resting face counted as "almost
+  there" and the open-mouth bar walked down toward it.
+  - A threshold is eased only when what the person keeps up gets at least
+    halfway from rest to it (`autoAdjustTriggerFraction`), or any real part
+    of the way after 14 s.
+  - A mouth or smile must rise quickly from rest and stand clear of the
+    camera's flicker, so a closed mouth that flickers, or whose reading
+    creeps up with the light, is never taken for a try.
+  - It never goes nearer the resting value than 40% of the way to the
+    default.
+  - Resting values come only from moments when the face held still, at
+    about its current size: moving the phone changes the readings.
+- **It aims below what the person can keep up**, not at their single best
+  frame, so after it moves, what they are doing passes. Before, passing
+  needed frames above their best.
+- **An early high reading no longer stops it.** A gesture still showing
+  as the step began (a mouth still open, say) made it think the person
+  could already pass, and it never moved.
+- **Open eyes that already clear the eyes-open bar leave it alone.** Only
+  gestures that must be held carry on easing once their best frames touch
+  the bar.
+- The changes were tested against open-mouth steps recorded on a phone and
+  simulated faces (`test/adaptive_threshold_test.dart`). Defaults are
+  unchanged; `autoAdjust: false` still turns it off.
+
 ## 1.7.0
 
 - **`LivenessPhotoFaces.find(path)`** finds the faces in a photo on disk,
