@@ -9,12 +9,18 @@
 ///
 /// When [autoAdjust] is true (the default), the *gesture* thresholds
 /// (`blink*`, `mouthOpenRatio`, `smileProbability`, `headShakeAngle`,
-/// `nodAngle`, `turnAngle`) are nudged toward a struggling user during a step: if the
-/// best value they reach sits just short of passing — within
-/// [autoAdjustTriggerFraction] of the threshold — for long enough, the
-/// threshold moves a small step in the easier direction. It can never drift
-/// further than [autoAdjustTolerance] (a fraction) away from the effective
-/// default, so a single awkward user can't collapse it.
+/// `nodAngle`, `turnAngle`) are eased for someone who is clearly doing the
+/// gesture but landing short. Everything is measured from the person's own
+/// resting value (a closed mouth, a straight head, open eyes), which
+/// depends on the camera and the light: when what they keep up reaches
+/// [autoAdjustTriggerFraction] of the way from rest to the threshold (or
+/// any real part of it, after 14 s), the threshold moves in small steps to
+/// just below what they keep up. It never comes nearer their resting value
+/// than 40% of the way to the default, nor, for the mouth and smile, into
+/// what a resting face reads with the camera's flicker; and a mouth or smile
+/// only counts as tried when it rose quickly from rest, so a closed mouth
+/// whose reading creeps up with the light doesn't. It also never drifts
+/// further than [autoAdjustTolerance] (a fraction) from the default.
 ///
 /// Frame-count thresholds and the final-capture quality gates
 /// (`capture*`, `*FrameCount`, framing, brightness) are **configurable but
@@ -112,10 +118,10 @@ class LivenessThresholds {
   /// auto-adjust, e.g. 0.8 ⇒ the value stays within [0.2×, 1.8×] of default.
   final double autoAdjustTolerance;
 
-  /// How near a threshold the user's best attempt must land to count as
-  /// "almost passing" and trigger a nudge, as a fraction of the threshold.
-  /// (After a step drags on, this gate is bypassed anyway as long as the user
-  /// has got at least ~10% of the way there.)
+  /// How near the threshold what the user keeps up must be to count as
+  /// "almost passing", as a fraction of the way from their resting value to
+  /// the threshold: 0.5 means at least halfway. (After a step drags on, at
+  /// least 10% of the way is enough.)
   final double autoAdjustTriggerFraction;
 
   const LivenessThresholds({

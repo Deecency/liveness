@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image/image.dart' as img;
 import 'package:liveness/shared/shared.dart';
+import 'package:liveness/src/adaptive_threshold.dart';
 
 part 'face_liveness_input.dart';
 part 'face_liveness_gestures.dart';
@@ -139,7 +140,6 @@ class LivenessController extends ChangeNotifier
 
   // Adaptation bookkeeping for the current step.
   DateTime _stepStartedAt = DateTime.now();
-  DateTime? _lastAdaptAt;
 
   // Best value the user has reached toward passing this step, keyed by
   // threshold name (a step can involve more than one, e.g. blink).
